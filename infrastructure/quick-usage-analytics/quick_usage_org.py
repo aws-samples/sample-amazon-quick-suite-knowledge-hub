@@ -185,7 +185,7 @@ DASHBOARD_NAME = "Amazon Quick usage"
 # Version of the starter dashboard definition. Bump it whenever dashboard_definition() changes,
 # so a re-run offers to update analyses and dashboards built from a previous definition.
 # The script tags both with it; assets from before this tag existed count as version 1.
-DASHBOARD_VERSION = 5
+DASHBOARD_VERSION = 6
 
 
 DASHBOARD_VERSION_TAG = "quick-usage-dashboard-version"
@@ -440,7 +440,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -497,7 +497,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s1-k1-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -560,7 +560,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -617,7 +617,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s1-k4-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -1429,7 +1429,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -1486,7 +1486,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s2-k2-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -2601,7 +2601,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -2658,7 +2658,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s3-k1-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -3721,7 +3721,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -3778,7 +3778,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s4-k2-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -7798,10 +7798,10 @@ ORG_DASHBOARD_COLUMNS = [
 # org_dashboard_definition() changes. It builds on the starter definition, so a DASHBOARD_VERSION
 # bump needs an ORG_DASHBOARD_VERSION bump too; ORG_DASHBOARD_STARTER_VERSION records the
 # starter version this one is built on, and a test fails when the two drift apart.
-ORG_DASHBOARD_VERSION = 3
+ORG_DASHBOARD_VERSION = 4
 
 
-ORG_DASHBOARD_STARTER_VERSION = 5
+ORG_DASHBOARD_STARTER_VERSION = 6
 
 
 ORG_DASHBOARD_VERSION_TAG = "quick-usage-org-dashboard-version"
