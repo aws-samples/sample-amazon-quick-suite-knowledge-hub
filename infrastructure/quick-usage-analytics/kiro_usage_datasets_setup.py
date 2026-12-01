@@ -404,7 +404,7 @@ ANALYSIS_ID = "kiro-usage-analysis"
 DASHBOARD_ID = "kiro-usage-dashboard"
 DASHBOARD_NAME = "Amazon Quick and Kiro usage"
 # Bump whenever dashboard_definition() changes, so a re-run offers to update previous assets.
-DASHBOARD_VERSION = 4
+DASHBOARD_VERSION = 5
 DASHBOARD_VERSION_TAG = "kiro-usage-dashboard-version"
 # Kiro datasets the dashboard reads; it also reads the Quick usage datasets above.
 DASHBOARD_DATASETS = ["user_report", "by_user_analytic", "quick_kiro_by_user"]
@@ -671,14 +671,15 @@ class Setup:
             "\nDoes Kiro already send user activity reports to an S3 bucket in this account?"
         )
         print(
-            "  If yes, paste the S3 URI shown in the Kiro console under Settings > Kiro user"
+            "  If yes, paste the S3 URI shown in the Kiro console under Controls > your policy >"
         )
         print(
-            "  activity reports, for example s3://amzn-s3-demo-bucket/user-activity-reports/."
+            "  Privacy and telemetry > Daily user activity reports > CSV destination, for example"
         )
         print(
-            f"  The datasets then read the reports already there: {self.kiro_settings_link()}"
+            "  s3://amzn-s3-demo-bucket/user-activity-reports/. The datasets then read the reports"
         )
+        print(f"  already there: {self.kiro_controls_link()}")
         print(
             f"  If not, type {NEW_WORD}: the script creates a bucket for them, and a later step"
         )
@@ -737,10 +738,11 @@ class Setup:
         except ClientError as e:
             return f"can't check: {e.response['Error']['Code']}"
 
-    def kiro_settings_link(self):
+    def kiro_controls_link(self):
+        # Lists the Controls policies; opens the policy directly when there is only one.
         return link(
             f"https://{self.region}.console.aws.amazon.com/amazonq/developer/home"
-            f"?region={self.region}#/kiro/settings"
+            f"?region={self.region}#/kiro/controls"
         )
 
     # ---------- owner of the Quick assets (same rules as quick_usage_datasets_setup.py) ----------
@@ -1433,20 +1435,30 @@ class Setup:
             "This setting is managed in the Kiro console. You need the Kiro administrator permissions",
             "(https://kiro.dev/docs/enterprise/iam/).",
             f"  1. Open the Kiro console in {self.region} (the region of your Kiro profile):",
-            "       " + self.kiro_settings_link(),
-            "     or search for Kiro in the AWS console, then choose Settings.",
-            "  2. Under 'Kiro user activity reports', choose Edit.",
-            "  3. Turn on 'Collect granular metrics per user'.",
-            "  4. Enter this S3 URI exactly:",
+            "       " + self.kiro_controls_link(),
+            "     or search for Kiro in the AWS console, then choose Controls.",
+            "  2. Choose your policy (for example 'Profile Controls'), then choose Edit.",
+            "     Changes save to a draft. Nothing applies until you publish.",
+            "  3. On the 'Rules and settings' tab, go to 'Privacy and telemetry' and open",
+            "     'Daily user activity reports'.",
+            "  4. Turn on 'Collect metrics per user' and 'Export as CSV to S3'.",
+            "  5. For 'CSV destination', enter this S3 URI exactly:",
             "       " + bold(self.reports_uri()),
-            "  5. Save.",
+            "     If the page shows 'Save to draft', choose it.",
+            "  6. Choose Publish, then confirm in the 'Publish changes?' dialog. Kiro applies",
+            "     the policy only to the Kiro profiles it is assigned to.",
+            "",
+            "  Or, in the policy's YAML view, set these under settings: and publish:",
+            "       user_activity_report.enabled: !locked true",
+            "       user_activity_report.csv_export: !locked true",
+            f'       user_activity_report.csv_destination: !locked "{self.reports_uri()}"',
             "",
             "Kiro writes the first report at the next 02:00 UTC, then one per day. Earlier days",
             "aren't backfilled. The datasets created next stay empty until then.",
             "",
             "Then type one of these:",
-            "  I TURNED ON KIRO REPORTS   after you saved the setting",
-            "  IT WAS ALREADY ON          if the page already showed this S3 URI",
+            "  I TURNED ON KIRO REPORTS   after you published the policy",
+            "  IT WAS ALREADY ON          if the policy already showed this S3 URI",
         ]
 
     def run_reporting(self, state=None):
@@ -3017,9 +3029,11 @@ class Setup:
     def plan_remove_reporting(self, state):
         return [
             bold("MANUAL STEP (in the Kiro console)."),
-            f"  1. Open {self.kiro_settings_link()}",
-            "  2. Under 'Kiro user activity reports', choose Edit.",
-            "  3. Turn off 'Collect granular metrics per user', then Save.",
+            f"  1. Open {self.kiro_controls_link()}",
+            "  2. Choose your policy, then choose Edit.",
+            "  3. Under 'Privacy and telemetry' > 'Daily user activity reports', turn off",
+            "     'Export as CSV to S3' (YAML: user_activity_report.csv_export: !locked false).",
+            "  4. Choose Publish, then confirm in the 'Publish changes?' dialog.",
             "Do this before the bucket is deleted, or Kiro keeps trying to write to it.",
         ]
 
@@ -3427,7 +3441,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -3484,7 +3498,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s1-k1-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -3506,7 +3520,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -3563,7 +3577,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s1-k2-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -3626,7 +3640,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -3683,7 +3697,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s1-k4-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]
@@ -4588,7 +4602,7 @@ DASHBOARD_DEFINITION_JSON = r"""
       "Subtitle": {
        "Visibility": "VISIBLE",
        "FormatText": {
-        "PlainText": "Latest period vs the one before (Time scale)"
+        "PlainText": "Latest period (may be partial) vs the one before (Time scale)"
        }
       },
       "ChartConfiguration": {
@@ -4645,7 +4659,7 @@ DASHBOARD_DEFINITION_JSON = r"""
          {
           "FieldSort": {
            "FieldId": "s6-k1-period",
-           "Direction": "ASC"
+           "Direction": "DESC"
           }
          }
         ]

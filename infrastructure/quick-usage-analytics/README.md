@@ -62,6 +62,8 @@ detected and skipped, so re-running is always safe.
 
 A dataset with no rows usually just means nobody has done that kind of activity yet.
 
+Note: Datasets are stored in SPICE, which has row, size and account capacity limits. A refresh that goes over a limit fails. To get an alert when this happens, see [Appendix: SPICE refresh alerts](#appendix-spice-refresh-alerts).
+
 ---
 
 ## Faster refreshes with incremental refresh (optional)
@@ -127,8 +129,9 @@ The script reads those reports in place with Athena, just like the Quick usage l
 
 2. **Tell the script where the Kiro reports go.** It asks whether Kiro already sends user
    activity reports to S3:
-   - **Already set up?** Open the Kiro console, choose **Settings**, and copy the S3 URI under
-     **Kiro user activity reports** (for example `s3://amzn-s3-demo-bucket/user-activity-reports/`).
+   - **Already set up?** Open the Kiro console, choose **Controls** and your policy, and copy the
+     S3 URI under **Privacy and telemetry** > **Daily user activity reports** > **CSV destination**
+     (for example `s3://amzn-s3-demo-bucket/user-activity-reports/`).
      Paste it at the question, or pass it as `--reports-s3-uri`. The script uses the bucket as
      it is and reads the reports already there.
    - **Not set up yet?** Type `NEW`. The script creates a bucket
@@ -143,13 +146,33 @@ The script reads those reports in place with Athena, just like the Quick usage l
 
 4. **Step 3: turn on the reports (manual step in the Kiro console).** Skipped if reports are
    already in the bucket. Otherwise the script prints a link and waits:
-   1. In the Kiro console, choose **Settings**.
-   2. Under **Kiro user activity reports**, choose **Edit**.
-   3. Turn on **Collect granular metrics per user**.
-   4. Enter the S3 URI the script shows, exactly as shown, and save.
+   1. In the Kiro console, choose **Controls** in the navigation pane, choose your policy (for
+      example **Profile Controls**), and choose **Edit**. Changes save to a draft; nothing applies
+      until you publish.
+   2. On the **Rules and settings** tab, go to **Privacy and telemetry** and open
+      **Daily user activity reports**.
+   3. Turn on **Collect metrics per user** and **Export as CSV to S3**.
+   4. For **CSV destination**, enter the S3 URI the script shows, exactly as shown. If the page
+      shows **Save to draft**, choose it.
+   5. Choose **Publish**, and confirm in the **Publish changes?** dialog. Kiro applies the policy
+      only to the Kiro profiles it is assigned to.
+
+   Or set the same thing in the policy's **YAML** view, then publish (keys as in the
+   [Kiro examples](https://kiro.dev/docs/enterprise/enterprise-management/kgl-examples/)):
+
+   ```yaml
+   settings:
+     user_activity_report.enabled: !locked true
+     user_activity_report.csv_export: !locked true
+     user_activity_report.csv_destination: !locked "s3://<bucket>/<prefix>/"
+   ```
 
    Then type `I TURNED ON KIRO REPORTS` (or `IT WAS ALREADY ON`). Kiro writes the first report
    at the next **02:00 UTC**, then one per day. Earlier days aren't backfilled.
+
+   > Kiro moved these settings from **Settings** to **Controls**. The old **Settings** page
+   > (`#/kiro/settings`) and its **Collect granular metrics per user** switch are deprecated. See
+   > [Turn on exports](https://kiro.dev/docs/enterprise/monitor-and-track/user-activity/turn-on/).
 
 5. **Steps 4 to 7** create the Athena and Glue resources, the Quick datasets, an optional daily
    refresh (03:00 UTC, an hour after Kiro writes) and the optional starter dashboard. Confirm each
@@ -259,4 +282,349 @@ The AWS services each script calls:
 | Amazon CloudWatch Logs | ✓ | | ✓ |
 | IAM Identity Center (`sso-admin`, `identitystore`) | | | ✓ |
 
-A role with administrator access covers all of these.
+A role with administrator access covers all of these. To run the scripts with less, create the
+policies below as customer managed policies and attach them to the role or user you run the
+scripts as. They list every action the scripts call, for every step, `--from-step` and
+`--destroy`:
+
+- **Base policy:** needed for `quick_usage_datasets_setup.py`.
+- **Kiro add-on:** add it to the base policy to run `kiro_usage_datasets_setup.py`. Its
+  `iam:ListRoles` lets `--destroy` find the Kiro role.
+- **Organization add-on:** add it to the base policy to run `quick_usage_org.py`.
+
+The S3 statements match the default bucket names (`quick-usage-*` and `kiro-usage-*`). If you
+pass `--bucket`, or point the Kiro script at an existing reports bucket, change those ARNs to
+your bucket name. The Quick statements aren't limited to the script's assets. The steps you do
+in the Quick and Kiro consoles use your console sign-in, not these policies.
+
+These policies include IAM permissions. Attach them only to roles or users for trusted admins or account managers.
+
+### Base policy
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "QuickAssets",
+      "Effect": "Allow",
+      "Action": [
+        "quicksight:AllowVendedLogDeliveryForResource",
+        "quicksight:CreateAnalysis",
+        "quicksight:CreateDashboard",
+        "quicksight:CreateDataSet",
+        "quicksight:CreateDataSource",
+        "quicksight:CreateIAMPolicyAssignment",
+        "quicksight:CreateRefreshSchedule",
+        "quicksight:DeleteAnalysis",
+        "quicksight:DeleteDashboard",
+        "quicksight:DeleteDataSet",
+        "quicksight:DeleteDataSource",
+        "quicksight:DeleteIAMPolicyAssignment",
+        "quicksight:DeleteRefreshSchedule",
+        "quicksight:DescribeAccountSubscription",
+        "quicksight:DescribeAnalysis",
+        "quicksight:DescribeDashboard",
+        "quicksight:DescribeDataSet",
+        "quicksight:DescribeDataSource",
+        "quicksight:DescribeIAMPolicyAssignment",
+        "quicksight:DescribeUser",
+        "quicksight:ListRefreshSchedules",
+        "quicksight:ListTagsForResource",
+        "quicksight:ListUsers",
+        "quicksight:PassDataSet",
+        "quicksight:PassDataSource",
+        "quicksight:TagResource",
+        "quicksight:UpdateAnalysis",
+        "quicksight:UpdateDashboard",
+        "quicksight:UpdateDashboardPublishedVersion",
+        "quicksight:UpdateDataSet",
+        "quicksight:UpdateRefreshSchedule"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "LogDeliveries",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateDelivery",
+        "logs:DeleteDelivery",
+        "logs:DeleteDeliveryDestination",
+        "logs:DeleteDeliverySource",
+        "logs:DescribeConfigurationTemplates",
+        "logs:DescribeDeliveries",
+        "logs:DescribeDeliverySources",
+        "logs:GetDeliveryDestination",
+        "logs:GetDeliverySource",
+        "logs:PutDeliveryDestination",
+        "logs:PutDeliverySource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "UsageBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:DeleteBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketTagging",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:PutBucketOwnershipControls",
+        "s3:PutBucketPolicy",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:PutBucketTagging",
+        "s3:PutEncryptionConfiguration",
+        "s3:PutLifecycleConfiguration"
+      ],
+      "Resource": "arn:aws:s3:::quick-usage-*"
+    },
+    {
+      "Sid": "UsageBucketObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::quick-usage-*/*"
+    },
+    {
+      "Sid": "GlueCatalog",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateDatabase",
+        "glue:CreateTable",
+        "glue:DeleteDatabase",
+        "glue:DeleteTable",
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:UpdateTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:*:*:catalog",
+        "arn:aws:glue:*:*:database/quick_usage_analytics",
+        "arn:aws:glue:*:*:table/quick_usage_analytics/*",
+        "arn:aws:glue:*:*:userDefinedFunction/quick_usage_analytics/*"
+      ]
+    },
+    {
+      "Sid": "AthenaWorkgroup",
+      "Effect": "Allow",
+      "Action": [
+        "athena:CreateWorkGroup",
+        "athena:DeleteWorkGroup",
+        "athena:GetWorkGroup",
+        "athena:ListTagsForResource",
+        "athena:TagResource",
+        "athena:UpdateWorkGroup"
+      ],
+      "Resource": "arn:aws:athena:*:*:workgroup/quick-usage-analytics"
+    },
+    {
+      "Sid": "DataSourceRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:PassRole",
+        "iam:PutRolePolicy",
+        "iam:UpdateAssumeRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/QuickUsageDataSourceRead-*"
+    },
+    {
+      "Sid": "OwnerPolicy",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreatePolicy",
+        "iam:DeletePolicy",
+        "iam:GetPolicy"
+      ],
+      "Resource": "arn:aws:iam::*:policy/QuickUsageLogsRead-*"
+    },
+    {
+      "Sid": "QuickServiceRoleRead",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies",
+        "iam:SimulatePrincipalPolicy"
+      ],
+      "Resource": [
+        "arn:aws:iam::*:role/aws-quicksight-*",
+        "arn:aws:iam::*:role/service-role/aws-quicksight-*"
+      ]
+    }
+  ]
+}
+```
+
+### Kiro add-on
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "KiroBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:DeleteBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketTagging",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:PutBucketOwnershipControls",
+        "s3:PutBucketPolicy",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:PutBucketTagging",
+        "s3:PutEncryptionConfiguration",
+        "s3:PutLifecycleConfiguration"
+      ],
+      "Resource": "arn:aws:s3:::kiro-usage-*"
+    },
+    {
+      "Sid": "KiroBucketObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::kiro-usage-*/*"
+    },
+    {
+      "Sid": "KiroGlueCatalog",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateDatabase",
+        "glue:CreateTable",
+        "glue:DeleteDatabase",
+        "glue:DeleteTable",
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:UpdateTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:*:*:catalog",
+        "arn:aws:glue:*:*:database/kiro_usage_analytics",
+        "arn:aws:glue:*:*:table/kiro_usage_analytics/*",
+        "arn:aws:glue:*:*:userDefinedFunction/kiro_usage_analytics/*"
+      ]
+    },
+    {
+      "Sid": "KiroAthenaWorkgroup",
+      "Effect": "Allow",
+      "Action": [
+        "athena:CreateWorkGroup",
+        "athena:DeleteWorkGroup",
+        "athena:GetWorkGroup",
+        "athena:ListTagsForResource",
+        "athena:TagResource",
+        "athena:UpdateWorkGroup"
+      ],
+      "Resource": "arn:aws:athena:*:*:workgroup/kiro-usage-analytics"
+    },
+    {
+      "Sid": "KiroDataSourceRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:PassRole",
+        "iam:PutRolePolicy",
+        "iam:TagRole",
+        "iam:UpdateAssumeRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/KiroUsageDataSourceRead-*"
+    },
+    {
+      "Sid": "KiroFindRoleOnDestroy",
+      "Effect": "Allow",
+      "Action": "iam:ListRoles",
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+### Organization add-on
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OrgQuickAssets",
+      "Effect": "Allow",
+      "Action": [
+        "quicksight:CreateIngestion",
+        "quicksight:ListIngestions",
+        "quicksight:UpdateDataSource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "OrgDataSourceRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:GetRole",
+        "iam:PassRole",
+        "iam:PutRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/QuickOrgDataSourceRead-*"
+    },
+    {
+      "Sid": "ReadIdentityCenterUsers",
+      "Effect": "Allow",
+      "Action": [
+        "identitystore:ListUsers",
+        "sso:ListInstances"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+---
+
+## Appendix: SPICE refresh alerts
+
+Quick doesn't warn you before a dataset reaches a SPICE limit (see
+[SPICE quotas](https://docs.aws.amazon.com/quicksight/latest/user/data-source-limits.html#spice-limits)).
+The refresh that would go over the limit fails. You can get an email when any refresh fails. It is
+off by default for the datasets the scripts create.
+
+To turn it on, in the Quick console, for each dataset: open **Data** > **Datasets**, choose the
+dataset, open the **Refresh** tab, and select **Email owners when a refresh fails** (top right,
+above **Schedules**). The email goes to the dataset's owners.
+
+**Advanced (optional):** you can also alert anyone by creating a CloudWatch alarm on the
+`AWS/QuickSight` metric `IngestionErrorCount`, sent through an Amazon SNS topic.
