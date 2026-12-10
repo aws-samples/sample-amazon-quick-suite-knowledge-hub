@@ -15,7 +15,7 @@ With 3LO, each Quick user signs in with their own Databricks identity, so Unity 
 
 It complements the official [AWS Quick documentation for Databricks 3LO](https://docs.aws.amazon.com/quick/latest/userguide/catalog-integration-databricks-3lo.html).
 
-Once the data source is created, you can use Databricks Unity Catalog in **two ways** (see Part 5):
+Once the data source is created, you can use Databricks Unity Catalog in **two ways** (see Part 6):
 
 - **Agentic mode**: explore your Unity Catalog through a conversation, with the **Explore data** button
 - **Dataset source**: create datasets from the data source, then build topics and dashboards
@@ -153,11 +153,27 @@ Check your entries against the screenshot:
 
     In the screenshot, the account ID is replaced by `00000000-0000-0000-0000-000000000000`. Use your own Databricks account ID.
 
-    The issuer is the same Databricks account OIDC endpoint used for the token and authorization URLs in Part 3, without the `/v1/token` or `/v1/authorize` suffix.
+    The issuer is the same Databricks account OIDC endpoint used for the token and authorization URLs in Part 4, without the `/v1/token` or `/v1/authorize` suffix.
 
 **3)** Choose **Create policy**
 
-## Part 3 - Add the OAuth client application in AWS Quick
+## Part 3 - Enable Managed MCP Servers in the Databricks workspace
+
+The agentic experience (**Explore data**, Part 6) relies on Databricks **managed MCP servers**. This feature is a **Public Preview** and is controlled per workspace, so enable it in the workspace that hosts your SQL warehouse.
+
+**1)** Open your Databricks **workspace** (not the account console), for example `https://dbc-xxxxxxxx-xxxx.cloud.databricks.com`
+
+**2)** Choose your user menu (top right), then choose **Previews**
+
+**3)** In **Previews**, search for `MCP`, then turn on **Managed MCP Servers**
+
+![Enable Managed MCP Servers in Previews](images/image_db_mcp_1.png)
+
+!!! note
+
+    Preview changes can take a few minutes to take effect. If you do not see **Previews** in your user menu, ask a workspace admin to enable the preview.
+
+## Part 4 - Add the OAuth client application in AWS Quick
 
 **1)** In the AWS Quick console, choose your profile → **Manage account**
 
@@ -217,7 +233,7 @@ Your configuration should look like this:
 
 **3)** Choose **Add** to save the client application
 
-## Part 4 - Create the Databricks data source with 3LO (author)
+## Part 5 - Create the Databricks data source with 3LO (author)
 
 **1)** In AWS Quick, go to **Data** → **Data sources**, then choose **Create data source**
 
@@ -255,7 +271,7 @@ databricks-uc-3lo
 
 **Username**: the email address of your Databricks user (see the note below)
 
-**OAuth client application**: the client application from Part 3
+**OAuth client application**: the client application from Part 4
 
 !!! info "Username is only used for the first connection"
 
@@ -276,7 +292,7 @@ databricks-uc-3lo
 
 A sign-in window opens: log in to Databricks and allow access for the `AWS Quick` app connection.
 
-## Part 5 - Use the Databricks data source
+## Part 6 - Use the Databricks data source
 
 You can use the Databricks data source in **two ways**.
 
@@ -300,7 +316,7 @@ You can use the Databricks data source in **two ways**.
 
 **1)** In AWS Quick, go to **Data** → **Datasets**, then choose **Create dataset**
 
-**2)** Select the Databricks data source created in Part 4
+**2)** Select the Databricks data source created in Part 5
 
 **3)** Choose the catalog, schema and table (or write a custom query)
 
@@ -310,7 +326,7 @@ You can use the Databricks data source in **two ways**.
 
     Per-user permissions apply only to **DirectQuery** datasets. If you switch the dataset to SPICE or apply transformations, every user sees the same data.
 
-## Part 6 - End-user experience
+## Part 7 - End-user experience
 
 **1)** The author shares both the **data source** and the **dashboard** with the end user.
 
@@ -325,7 +341,8 @@ If the connection fails, check these causes:
 - **`redirect_uri` mismatch**: the redirect URL in Databricks (Part 1, step 3) must exactly match `https://<region>.quicksight.aws.amazon.com/sn/oauthcallback` for the Region of your Quick account.
 - **`invalid_client`**: check the Client ID and Client secret (Part 1, step 6), and that both URLs contain your Databricks account ID.
 - **Federation policy error**: the token sent by Quick is rejected because no federation policy accepts it. Create the policy from Part 2, step 2. The error message shows the exact expected issuer and audience.
-- **Users see the author's data**: **Trusted Identity Propagation** was not selected (Part 4, step 4), or the dataset uses SPICE instead of DirectQuery (Part 5, Option B).
-- **Least privilege**: Databricks flags `all-apis` as not recommended. If your use case allows it, you can try the narrower `sql` scope instead, and update the OAuth scopes in Part 3, step 2 to match.
+- **Users see the author's data**: **Trusted Identity Propagation** was not selected (Part 5, step 4), or the dataset uses SPICE instead of DirectQuery (Part 6, Option B).
+- **Explore data cannot reach Databricks MCP tools**: **Managed MCP Servers** is not enabled in the workspace (Part 3), or the change has not taken effect yet. Wait a few minutes and retry.
+- **Least privilege**: Databricks flags `all-apis` as not recommended. If your use case allows it, you can try the narrower `sql` scope instead, and update the OAuth scopes in Part 4, step 2 to match.
 
 </div>
