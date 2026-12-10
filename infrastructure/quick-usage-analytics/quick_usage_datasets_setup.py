@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set up Amazon Quick usage analytics datasets in your own AWS account.
+"""Set up AWS Quick usage analytics datasets in your own AWS account.
 
 Runs as separate steps. Before each step that changes anything, the script prints exactly
 what it will do and waits for you to type the confirmation phrase. Every prompt, answer and
@@ -329,7 +329,7 @@ DATA_SOURCE_ACTIONS = [
 # Step 8: creates an analysis and a dashboard.
 ANALYSIS_ID = "quick-usage-analysis"
 DASHBOARD_ID = "quick-usage-dashboard"
-DASHBOARD_NAME = "Amazon Quick usage"
+DASHBOARD_NAME = "AWS Quick usage"
 # Version of the starter dashboard definition. Bump it whenever dashboard_definition() changes,
 # so a re-run offers to update analyses and dashboards built from a previous definition.
 # The script tags both with it; assets from before this tag existed count as version 1.
@@ -2354,7 +2354,7 @@ class Setup:
             self.glue.create_database(
                 DatabaseInput={
                     "Name": GLUE_DATABASE,
-                    "Description": "Amazon Quick usage analytics external tables. "
+                    "Description": "AWS Quick usage analytics external tables. "
                     "Created by quick_usage_datasets_setup.py.",
                 }
             )
@@ -2375,7 +2375,7 @@ class Setup:
                         "EnforceWorkGroupConfiguration": True,
                         "PublishCloudWatchMetricsEnabled": False,
                     },
-                    Description="Amazon Quick usage analytics. Created by "
+                    Description="AWS Quick usage analytics. Created by "
                     "quick_usage_datasets_setup.py.",
                     Tags=[WORKGROUP_TAG],
                 )
@@ -4861,7 +4861,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s1-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Overview</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Who uses Quick, how much, and how usage is trending.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Overview</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Who uses Quick, how much, and how usage is trending.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s1-logo",
@@ -5977,7 +5977,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s2-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Chat adoption &amp; performance</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">How people use chat, on which surfaces, and how well it responds.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Chat adoption &amp; performance</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">How people use chat, on which surfaces, and how well it responds.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s2-logo",
@@ -7132,7 +7132,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s3-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Agent hours</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Where agent hours go: services, surfaces and heavy users.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Agent hours</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Where agent hours go: services, surfaces and heavy users.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s3-logo",
@@ -7834,7 +7834,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s4-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Feedback</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">How useful people find the answers.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Feedback</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">How useful people find the answers.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s4-logo",
@@ -8587,7 +8587,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s5-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Agents &amp; resources</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Default vs named agents, flows, attachments, citations and data quality.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Agents &amp; resources</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Default vs named agents, flows, attachments, citations and data quality.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s5-logo",
@@ -9210,7 +9210,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s7-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Monthly report</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">One-page monthly summary for admins. Choose a month; print or export as PDF.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\">\u00a0| Monthly report</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">One-page monthly summary for admins. Choose a month; print or export as PDF.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s7-logo",

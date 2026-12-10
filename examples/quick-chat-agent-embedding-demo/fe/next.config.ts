@@ -2,6 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   async headers() {
+    if (process.env.NODE_ENV !== "production") {
+      return [];
+    }
     return [
       {
         source: "/(.*)",
@@ -10,7 +13,7 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.quicksight.aws.amazon.com https://*.amazonaws.com",
+              "script-src 'self' 'unsafe-inline' https://*.quicksight.aws.amazon.com https://*.amazonaws.com",
               "style-src 'self' 'unsafe-inline' https://*.quicksight.aws.amazon.com",
               "img-src 'self' data: blob: https://*.quicksight.aws.amazon.com https://*.amazonaws.com",
               "font-src 'self' data: https://*.quicksight.aws.amazon.com",

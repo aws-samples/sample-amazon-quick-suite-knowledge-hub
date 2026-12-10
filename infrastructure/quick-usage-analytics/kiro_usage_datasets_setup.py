@@ -2,7 +2,7 @@
 """Set up Kiro user activity datasets (and a Quick + Kiro dashboard) in your own AWS account.
 
 Companion to quick_usage_datasets_setup.py. Kiro writes daily per-user activity reports (CSV) to
-an S3 bucket you own; this script connects them to Amazon Quick through Athena, the same way the
+an S3 bucket you own; this script connects them to AWS Quick through Athena, the same way the
 Quick usage script does for Quick's own usage logs, and joins them with the Quick usage logs on
 user_id.
 
@@ -402,7 +402,7 @@ DATA_SOURCE_ACTIONS = [
 # Step 7: creates an analysis and a dashboard.
 ANALYSIS_ID = "kiro-usage-analysis"
 DASHBOARD_ID = "kiro-usage-dashboard"
-DASHBOARD_NAME = "Amazon Quick and Kiro usage"
+DASHBOARD_NAME = "AWS Quick and Kiro usage"
 # Bump whenever dashboard_definition() changes, so a re-run offers to update previous assets.
 DASHBOARD_VERSION = 5
 DASHBOARD_VERSION_TAG = "kiro-usage-dashboard-version"
@@ -4185,7 +4185,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s1-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Overview</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Who uses Quick and Kiro, how much, and how usage is trending.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Overview</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Who uses Quick and Kiro, how much, and how usage is trending.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s1-logo",
@@ -5342,7 +5342,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s6-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Kiro</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Kiro adoption by client, credit use against tier limits, and code acceptance.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Kiro</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Kiro adoption by client, credit use against tier limits, and code acceptance.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s6-logo",
@@ -6072,7 +6072,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s8-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Quick + Kiro by user</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Quick agent hours and Kiro credits per user for the selected dates, included vs extra/overage.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Quick + Kiro by user</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">Quick agent hours and Kiro credits per user for the selected dates, included vs extra/overage.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s8-logo",
@@ -6791,7 +6791,7 @@ DASHBOARD_DEFINITION_JSON = r"""
    "TextBoxes": [
     {
      "SheetTextBoxId": "s7-title",
-     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>Amazon Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Monthly report</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">One-page monthly summary for admins. Choose a month; print or export as PDF.</inline>\n  </block>\n</text-box>"
+     "Content": "<text-box>\n  <block align=\"left\">\n    <inline color=\"#1f2933\" font-size=\"26px\">\n      <b>AWS Quick and Kiro usage</b>\n    </inline>\n    <inline color=\"#2e6db4\" font-size=\"26px\"> | Monthly report</inline>\n  </block>\n  <br/>\n  <block align=\"left\">\n    <inline color=\"#5f6b7a\" font-size=\"14px\">One-page monthly summary for admins. Choose a month; print or export as PDF.</inline>\n  </block>\n</text-box>"
     },
     {
      "SheetTextBoxId": "s7-logo",
